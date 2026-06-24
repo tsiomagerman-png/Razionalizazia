@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: метод рационализации</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<style>
+  :root{
+    --bg:#f0f4f8;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --border:#cbd5e1;
+    --border-strong:#94a3b8;
+    --accent:#2563eb;
+    --accent-hover:#1d4ed8;
+    --accent-soft:#dbeafe;
+    --ok:#15803d;
+    --ok-bg:#dcfce7;
+    --ok-border:#86efac;
+    --err:#b91c1c;
+    --err-bg:#fee2e2;
+    --err-border:#fca5a5;
+    --text:#0f172a;
+    --muted:#64748b;
+    --shadow:0 4px 24px rgba(15,23,42,.08);
+    --shadow-sm:0 2px 8px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:20px 16px 48px;
+  }
+  header h1{
+    font-size:clamp(1.35rem,4vw,1.85rem);
+    margin:0 0 4px;
+    text-align:center;
+    font-weight:700;
+    color:var(--text);
+  }
+  header p.sub{
+    text-align:center;
+    color:var(--muted);
+    margin:0 0 6px;
+    font-size:.95rem;
+  }
+  header p.author{
+    text-align:center;
+    color:var(--muted);
+    margin:0 0 20px;
+    font-size:.75rem;
+    opacity:.85;
+  }
+  .tabs{
+    display:flex;
+    gap:8px;
+    background:var(--surface);
+    padding:6px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow-sm);
+    margin-bottom:20px;
+  }
+  .tab-btn{
+    flex:1;
+    padding:14px 10px;
+    border:none;
+    border-radius:10px;
+    background:transparent;
+    color:var(--muted);
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+    font-family:inherit;
+  }
+  .tab-btn.active{
+    background:var(--accent);
+    color:#fff;
+    box-shadow:0 2px 10px rgba(37,99,235,.25);
+  }
+  .trainer-meta{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .badge{
+    background:var(--accent-soft);
+    border:1px solid #bfdbfe;
+    color:var(--accent);
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:.85rem;
+    font-weight:600;
+  }
+  .score{color:var(--muted);font-size:.9rem;}
+  .score b{color:var(--ok);}
+
+  /* Отдельные «окна» */
+  .window{
+    background:var(--surface);
+    border:2px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .window-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--border);
+  }
+  .window-icon{
+    width:36px;height:36px;
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.1rem;
+    flex-shrink:0;
+  }
+  .window-icon.task{background:var(--accent-soft);color:var(--accent);}
+  .window-icon.answers{background:#fef3c7;color:#b45309;}
+  .window-title{
+    font-weight:700;
+    font-size:1.05rem;
+    margin:0;
+  }
+  .window-sub{
+    font-size:.82rem;
+    color:var(--muted);
+    margin:2px 0 0;
+  }
+  .category{
+    color:var(--muted);
+    font-size:.88rem;
+    margin-bottom:12px;
+  }
+  .expr{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:28px 16px;
+    text-align:center;
+    font-size:1.45rem;
+    overflow-x:auto;
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .prompt{
+    text-align:center;
+    color:var(--text);
+    font-size:1rem;
+    font-weight:500;
+    margin-bottom:14px;
+  }
+  .options{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .opt{
+    display:block;
+    width:100%;
+    text-align:center;
+    padding:20px 16px;
+    background:var(--surface-2);
+    border:2px solid var(--border);
+    border-radius:14px;
+    color:var(--text);
+    font-size:1.15rem;
+    cursor:pointer;
+    transition:.15s;
+    overflow-x:auto;
+    font-family:inherit;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    transform:translateY(-1px);
+    box-shadow:var(--shadow-sm);
+  }
+  .opt:disabled{cursor:default;}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);}
+  .opt.wrong{border-color:var(--err);background:var(--err-bg);color:var(--err);}
+  .yn{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .yn .opt{font-size:1.25rem;font-weight:700;}
+  .feedback{
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:12px;
+    font-size:.98rem;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--ok-bg);border:1px solid var(--ok-border);color:#14532d;}
+  .feedback.err{background:var(--err-bg);border:1px solid var(--err-border);color:#7f1d1d;}
+  .feedback .fb-title{font-weight:700;font-size:1.05rem;margin-bottom:4px;}
+  .feedback .fb-correct{margin-top:10px;font-size:.92rem;color:var(--muted);}
+  .nav{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+  }
+  .nav button{
+    padding:16px 8px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface);
+    color:var(--text);
+    font-size:.95rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+    font-family:inherit;
+    box-shadow:var(--shadow-sm);
+  }
+  .nav button:hover{border-color:var(--accent);background:var(--accent-soft);}
+  .nav button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .nav button.primary:hover{background:var(--accent-hover);}
+  .theory h2{color:var(--accent);font-size:1.25rem;margin-top:0;}
+  .theory li{margin-bottom:12px;line-height:1.65;}
+  .theory p{line-height:1.65;}
+  .theory ul{padding-left:20px;}
+  .hidden{display:none!important;}
+  @media (max-width:520px){
+    .wrap{padding:12px 10px 36px;}
+    .window{padding:14px;}
+    .expr{font-size:1.15rem;padding:20px 10px;}
+    .opt{font-size:1.02rem;padding:16px 12px;}
+    .nav button{font-size:.88rem;padding:14px 4px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Метод рационализации</h1>
+    <p class="sub">Тренажёр перехода для логарифмических и показательных неравенств</p>
+    <p class="author">Личный репетитор Герман Александрович Циома</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-trainer">Тренажёр</button>
+    <button class="tab-btn" id="tab-theory">Теория</button>
+  </div>
+
+  <section id="view-trainer">
+    <div class="trainer-meta">
+      <span class="badge" id="task-badge">Задание</span>
+      <span class="score">Верно: <b id="score-correct">0</b> из <span id="score-total">0</span></span>
+    </div>
+
+    <!-- Окно задания -->
+    <div class="window" id="task-window">
+      <div class="window-head">
+        <div class="window-icon task">📝</div>
+        <div>
+          <p class="window-title" id="task-title">Задание</p>
+          <p class="window-sub" id="task-category"></p>
+        </div>
+      </div>
+      <div class="expr" id="task-expr"></div>
+    </div>
+
+    <!-- Окно ответов -->
+    <div class="window" id="answers-window">
+      <div class="window-head">
+        <div class="window-icon answers">✓</div>
+        <div>
+          <p class="window-title">Варианты ответа</p>
+          <p class="window-sub" id="answers-sub">Выберите один вариант</p>
+        </div>
+      </div>
+      <div class="prompt" id="task-prompt"></div>
+      <div id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="nav">
+      <button id="btn-prev">← Назад</button>
+      <button id="btn-random" class="primary">🎲 Случайный</button>
+      <button id="btn-next">Вперёд →</button>
+    </div>
+  </section>
+
+  <section class="window theory hidden" id="view-theory">
+    <h2>Метод рационализации (равносильные переходы)</h2>
+    <p>Пусть \(a &gt; 0,\ a \neq 1\). Знак \(\vee\) — любой из \(&gt;,\, &lt;,\, \ge,\, \le\).</p>
+    <ul>
+      <li>\(\log_a f(x) \vee \log_a g(x) \Longleftrightarrow (a-1)\bigl(f(x)-g(x)\bigr) \vee 0\) (на ОДЗ \(f&gt;0,\ g&gt;0\)).</li>
+      <li>\(\log_a f(x) \vee 0 \Longleftrightarrow (a-1)\bigl(f(x)-1\bigr) \vee 0\) (ОДЗ: \(f&gt;0\)).</li>
+      <li>\(\log_a f(x) \vee c \Longleftrightarrow \log_a f(x) \vee \log_a a^c \Longleftrightarrow (a-1)\bigl(f(x)-a^c\bigr) \vee 0\).</li>
+      <li>\(a^{f(x)} \vee a^{g(x)} \Longleftrightarrow (a-1)\bigl(f(x)-g(x)\bigr) \vee 0\).</li>
+      <li>\((h(x))^{f(x)} \vee (h(x))^{g(x)} \Longleftrightarrow (h(x)-1)\bigl(f(x)-g(x)\bigr) \vee 0\) (ОДЗ: \(h&gt;0,\ h\neq1\)).</li>
+      <li>Произведение/частное логарифмов: знак каждого множителя заменяется рационализированным выражением, получается неравенство-произведение/частное.</li>
+    </ul>
+    <p><b>Когда можно напрямую:</b> неравенство имеет нужный вид или сводится стандартными преобразованиями (одинаковое основание, свойства логарифмов и степеней).</p>
+    <p><b>Когда нельзя:</b> разные несводимые основания, смешанные показательно-логарифмические конструкции без приведения к одному основанию.</p>
+    <p><b>Типичные ошибки:</b> забывают множитель \((a-1)\); путают знак при \(a&lt;1\); при сумме логарифмов теряют ОДЗ; в нестрогих неравенствах не проверяют точки равенства в ОДЗ.</p>
+  </section>
+</div>
+
+<script>
+const problems = [
+  {id:1, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"2", f:"x-3", g:"7-x", sign:">"}},
+  {id:2, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"0.3", f:"x^2-4x", g:"3x-10", sign:"≤"}},
+  {id:3, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"5", f:"x^2-2x", c:"1", sign:"<"}},
+  {id:4, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"\\frac{1}{4}", f:"x+5", c:"-2", sign:"≥"}},
+  {id:5, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"3", f:"\\frac{2x-5}{x+1}", c:"0", sign:"≥"}},
+  {id:6, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"2", f:"x(x+3)", g:"3(x+3)", sign:"≤"}},
+  {id:7, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"7", f:"(x+2)^2", g:"5x+6", sign:"≥"}},
+  {id:8, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"\\frac{1}{2}", f:"x^2-5x+6", c:"-1", sign:">"}},
+  {id:9, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"4", f:"(x-1)(x+2)", c:"1", sign:"≤"}},
+  {id:10, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"0.2", f:"x^2+4", g:"5x", sign:">"}},
+  {id:11, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"6", f:"x^2-9", g:"8x", sign:"≥"}},
+  {id:12, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"\\frac{1}{3}", f:"2x-1", c:"-1", sign:"≤"}},
+  {id:13, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"2", f:"\\frac{3x-2}{x-3}", c:"1", sign:"<"}},
+  {id:14, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"5", f:"x^2-3x-4", g:"2x-2", sign:">"}},
+  {id:15, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"0.1", f:"x^2-6", g:"x", sign:"≥"}},
+
+  {id:16, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"2", f:"x^2-5x+6", g:"x-2", sign:">"}},
+  {id:17, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"0.5", f:"3x-1", g:"x^2+2", sign:"≤"}},
+  {id:18, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"3", f:"x+2", g:"0", sign:"≥"}},
+  {id:19, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"2", f:"2x^2", g:"3x+2", sign:">"}},
+  {id:20, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"\\frac{1}{3}", f:"2x-5", g:"2x", sign:"≥"}},
+  {id:21, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"0.2", f:"x^2-4", g:"3x", sign:"<"}},
+  {id:22, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"7", f:"x^2", g:"2x+3", sign:"≤"}},
+  {id:23, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"5", f:"|x|", g:"x+2", sign:"≥"}},
+  {id:24, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"2", f:"\\frac{x^2-4}{2}", g:"x", sign:">"}},
+  {id:25, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"0.1", f:"2x-3", g:"2x+2", sign:"≥"}},
+
+  {id:26, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x", f:"x-3", g:"2x-1", sign:">"}},
+  {id:27, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x+2", f:"x^2-4", g:"3x", sign:"≤"}},
+  {id:28, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"2x-1", f:"x+2", g:"x^2", sign:"≥"}},
+  {id:29, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x^2-3", f:"x-1", g:"x-5", sign:"<"}},
+  {id:30, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"3x-2", f:"x^2", g:"0", sign:"≥"}},
+
+  {id:31, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x", f:"3x-1", g:"x+5", sign:">"}},
+  {id:32, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x+2", f:"x^2-4", g:"5x-8", sign:"≤"}},
+  {id:33, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"2x-1", f:"x^2-5x+6", c:"0", sign:">"}},
+  {id:34, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x", f:"x^2-2x", c:"1", sign:"≤"}},
+  {id:35, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x-3", f:"x^2-7x+12", c:"1", sign:"≥"}},
+  {id:36, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x", f:"x^2-5x+6", g:"x-2", sign:"<"}},
+  {id:37, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x+1", f:"x^2+x-2", g:"2x-1", sign:"≥"}},
+  {id:38, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"3x-2", f:"x^2-3", c:"0", sign:"≤"}},
+  {id:39, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x", f:"4x-3", c:"2", sign:">"}},
+  {id:40, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x^2", f:"x^2-4x+3", g:"x-3", sign:"≥"}},
+  {id:41, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"|x|", f:"x^2-4", c:"1", sign:">"}},
+  {id:42, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x+3", f:"x^2-9", g:"2x", sign:"<"}},
+  {id:43, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x", f:"2x^2-3x+1", c:"2", sign:"≤"}},
+  {id:44, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x^2-1", f:"x^2-2x", c:"0", sign:"≥"}},
+  {id:45, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x", f:"x^2-4x+5", g:"x+1", sign:">"}},
+
+  {id:46, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"2", f1:"x", a2:"3", f2:"x-1", sign:">"}},
+  {id:47, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"0.5", f1:"x+2", a2:"2", f2:"x", sign:"<"}},
+  {id:48, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"3", f1:"x-1", a2:"5", f2:"x+2", sign:">"}},
+  {id:49, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"2", f1:"x^2-4", a2:"0.2", f2:"x+3", sign:"≥"}},
+  {id:50, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"4", f1:"2x-3", a2:"\\frac{1}{3}", f2:"x+1", sign:"≤"}},
+  {id:51, mode:"apply", category:"Произведение логарифмов (перем. осн.)", type:"product_log", params:{a1:"x", f1:"x+2", a2:"x", f2:"x-1", sign:">"}},
+  {id:52, mode:"apply", category:"Частное логарифмов (перем. осн.)", type:"quotient_log", params:{a1:"x", f1:"3x-2", a2:"x", f2:"x+4", sign:"≤"}},
+  {id:53, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"2", f1:"x^2-1", a2:"0.25", f2:"x", sign:"<"}},
+  {id:54, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"7", f1:"x-2", a2:"2", f2:"x-5", sign:"≥"}},
+  {id:55, mode:"apply", category:"Произведение логарифмов (перем. осн.)", type:"product_log", params:{a1:"x", f1:"x^2+x", a2:"x", f2:"x-2", sign:"≤"}},
+
+  {id:56, mode:"feasibility", category:"Применимость", expression:"\\log_{x} (x-1) > \\log_{x} (x+2)", directApplicable:true, explanation:"Основания одинаковы (x), метод применим."},
+  {id:57, mode:"feasibility", category:"Применимость", expression:"\\log_{x+1} (x^2-4) \\ge \\log_{x+1} (5-x)", directApplicable:true, explanation:"Основания одинаковы (x+1), метод применим."},
+  {id:58, mode:"feasibility", category:"Применимость", expression:"2^{x-1} \\le 3^{x-1}", directApplicable:false, explanation:"Разные основания (2 и 3), нельзя применить напрямую."},
+  {id:59, mode:"feasibility", category:"Применимость", expression:"\\log_2 (x-1) > \\log_3 (x-1)", directApplicable:false, explanation:"Основания логарифмов различны (2 и 3), непосредственная рационализация невозможна."},
+  {id:60, mode:"feasibility", category:"Применимость", expression:"\\log_{x} (2x-1) \\ge \\log_{x} (x^2-3)", directApplicable:true, explanation:"Основания одинаковы (x), метод применим."},
+  {id:61, mode:"feasibility", category:"Применимость", expression:"\\log_{x^2-1} (x^2-2x-3) \\le 0", directApplicable:true, explanation:"Основание одно, можно рационализировать."},
+  {id:62, mode:"feasibility", category:"Применимость", expression:"2^{x^2-3x} \\le 0{,}5^{x-2}", directApplicable:false, explanation:"Основания 2 и 0.5 различны, нужно сначала привести к одному."},
+  {id:63, mode:"feasibility", category:"Применимость", expression:"\\log_{0{,}5} (x^2-3x+2) \\ge \\log_{0{,}5} (x-3)", directApplicable:true, explanation:"Одно основание, применимо."},
+  {id:64, mode:"feasibility", category:"Применимость", expression:"\\log_x (x^2-2x) \\le 0", directApplicable:true, explanation:"Основание x, метод применим."},
+  {id:65, mode:"feasibility", category:"Применимость", expression:"(x^2-3x+2)^{x-1} \\le (x^2-3x+2)^{x^2-4}", directApplicable:true, explanation:"Одно переменное основание, применимо."},
+  {id:66, mode:"feasibility", category:"Применимость", expression:"\\log_{x+2} (x^2-2x) \\ge 1", directApplicable:true, explanation:"Можно записать 1 как логарифм и применить."},
+  {id:67, mode:"feasibility", category:"Применимость", expression:"\\dfrac{\\log_2 (x^2-4)}{\\log_3 x} \\ge 0", directApplicable:false, explanation:"Выражение не имеет нужного вида; сначала заменяют знак числителя и знаменателя по отдельности."},
+  {id:68, mode:"feasibility", category:"Применимость", expression:"\\log_3 |x-2| > \\log_3 x", directApplicable:true, explanation:"Одно основание, применимо."},
+  {id:69, mode:"feasibility", category:"Применимость", expression:"2^{\\log_2 x} > x", directApplicable:false, explanation:"Смешанное выражение, сначала упрощается (основное лог. тождество)."},
+  {id:70, mode:"feasibility", category:"Применимость", expression:"\\log_2 (x+1) + \\log_2 (x-3) \\le 3", directApplicable:false, explanation:"Сумма логарифмов, нужно сначала преобразовать в логарифм произведения."},
+
+  {id:71, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"2", f:"x-3", g:"7-x", sign:"<"}},
+  {id:72, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"10", f:"x^2-3x", c:"2", sign:"≥"}},
+  {id:73, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"\\frac{1}{2}", f:"2x+1", g:"x-3", sign:"<"}},
+  {id:74, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x-1", f:"x", g:"2", sign:"≥"}},
+  {id:75, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"2x+1", f:"x^2", g:"3x-2", sign:">"}},
+  {id:76, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"x+2", f:"x^2-5x+6", c:"0", sign:"<"}},
+  {id:77, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"5", f1:"x+1", a2:"0.2", f2:"x-2", sign:"≤"}},
+  {id:78, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"2", f1:"x", a2:"4", f2:"x-3", sign:">"}},
+  {id:79, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"3", f:"x^2+1", g:"2x", sign:"≥"}},
+  {id:80, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"0.2", f:"x^2-9", c:"2", sign:"<"}},
+  {id:81, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"9", f:"x-1", g:"3-x", sign:"≥"}},
+  {id:82, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x^2+1", f:"x", g:"x^2", sign:"<"}},
+  {id:83, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x-2", f:"(x-2)(x+2)", g:"2(x-2)", sign:"≤"}},
+  {id:84, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"|x|", f:"x^2-1", c:"1", sign:"≥"}},
+  {id:85, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"2", f1:"x^2-1", a2:"3", f2:"x", sign:">"}},
+  {id:86, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"5", f1:"x+2", a2:"2", f2:"x-1", sign:"≤"}},
+  {id:87, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"0.5", f:"x^2-4x+3", g:"x-1", sign:"<"}},
+  {id:88, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_const", params:{a:"6", f:"x^2-5x", c:"1", sign:">"}},
+  {id:89, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"\\frac{1}{4}", f:"x^2", g:"x+2", sign:"≥"}},
+  {id:90, mode:"apply", category:"Показательное, перем. основание", type:"exp_var", params:{h:"x+3", f:"2x-1", g:"x", sign:"≤"}},
+  {id:91, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_g", params:{h:"x^2-1", f:"x^2-1", g:"x+2", sign:">"}},
+  {id:92, mode:"apply", category:"Логарифм, перем. основание", type:"log_var_f_const", params:{h:"2x+1", f:"x^2-3", c:"0", sign:"<"}},
+  {id:93, mode:"apply", category:"Произведение логарифмов", type:"product_log", params:{a1:"3", f1:"x-2", a2:"0.5", f2:"x+3", sign:"≥"}},
+  {id:94, mode:"apply", category:"Частное логарифмов", type:"quotient_log", params:{a1:"2", f1:"x^2-4", a2:"5", f2:"x", sign:"<"}},
+  {id:95, mode:"apply", category:"Логарифм, пост. основание", type:"log_f_g", params:{a:"4", f:"x^2-2x", g:"x^2-4", sign:"≥"}},
+  {id:96, mode:"apply", category:"Показательное, пост. основание", type:"exp_f_g", params:{a:"0.2", f:"x^2-1", g:"2x", sign:"<"}},
+  {id:97, mode:"feasibility", category:"Применимость", expression:"\\log_2 x + \\log_3 (x-1) > 0", directApplicable:false, explanation:"Слагаемые с разными основаниями, общая рационализация невозможна."},
+  {id:98, mode:"feasibility", category:"Применимость", expression:"4^{x} - 2^{x+1} \\le 3", directApplicable:false, explanation:"Смешанное показательное, нужна замена переменной."},
+  {id:99, mode:"feasibility", category:"Применимость", expression:"\\log_{x+2} (x^2-4x+5) < 0", directApplicable:true, explanation:"Основание одно, можно применить."},
+  {id:100, mode:"feasibility", category:"Применимость", expression:"(x-1)^{x} = 1", directApplicable:false, explanation:"Это уравнение; метод рационализации предназначен для неравенств."}
+];
+
+/* ===================== LaTeX helpers ===================== */
+function oppositeSign(sign){
+  return { '>':'<', '<':'>', '≥':'≤', '≤':'≥' }[sign];
+}
+
+function signToLatex(s){
+  return s.replace(/≥/g,'\\ge ').replace(/≤/g,'\\le ');
+}
+
+/** Видимые скобки вокруг выражения (для корректного вычитания в KaTeX) */
+function paren(expr){
+  return '(' + expr + ')';
+}
+
+/** Разность с явными скобками: (a) - (b), чтобы − распространялся на все слагаемые b */
+function diffGrouped(a, b){
+  return paren(paren(a) + ' - ' + paren(b));
+}
+
+/** Сумма аргументов (дистрактор) */
+function sumGrouped(a, b){
+  return paren(paren(a) + ' + ' + paren(b));
+}
+
+function isSimpleNumericBase(base){
+  return /^[0-9.]+$/.test(base) || /^\\frac\{[^}]+\}\{[^}]+\}$/.test(base);
+}
+
+function baseMinusOne(base){
+  if(isSimpleNumericBase(base)) return '(' + base + '-1)';
+  return '(' + paren(base) + '-1)';
+}
+
+function argMinusOne(arg){
+  if(/^[a-zA-Z]$/.test(arg)) return '(' + arg + '-1)';
+  return '(' + paren(arg) + '-1)';
+}
+
+function oneMinusArg(arg){
+  return '(1 - ' + paren(arg) + ')';
+}
+
+function rationalIneq(left, sign){
+  return left + ' ' + sign + ' 0';
+}
+
+/** Тело неравенства без знака сравнения с нулём */
+function bodyOf(latex){
+  return latex.replace(/\s*[><≥≤]\s*0\s*$/, '').trim();
+}
+
+function isBadDistractor(type, params, correctLatex, candidateLatex, variantIdx){
+  if(!candidateLatex || candidateLatex === correctLatex) return true;
+  if(bodyOf(candidateLatex) === bodyOf(correctLatex)) return true;
+  if(['log_f_const','log_var_f_const'].includes(type) && params.c === '0'){
+    if(variantIdx === 4 || variantIdx === 6) return true;
+  }
+  return false;
+}
+
+function getExpressionLatex(type, params){
+  const s = params.sign;
+  switch(type){
+    case 'log_f_g':
+      return '\\log_{' + params.a + '} (' + params.f + ') ' + s + ' \\log_{' + params.a + '} (' + params.g + ')';
+    case 'log_f_const':
+      if(params.c === '0'){
+        return '\\log_{' + params.a + '} (' + params.f + ') ' + s + ' 0';
+      }
+      return '\\log_{' + params.a + '} (' + params.f + ') ' + s + ' ' + params.c;
+    case 'exp_f_g':
+      if(params.g === '0'){
+        return params.a + '^{' + params.f + '} ' + s + ' 1';
+      }
+      return params.a + '^{' + params.f + '} ' + s + ' ' + params.a + '^{' + params.g + '}';
+    case 'exp_var':
+      if(params.g === '0'){
+        return '(' + params.h + ')^{' + params.f + '} ' + s + ' 1';
+      }
+      return '(' + params.h + ')^{' + params.f + '} ' + s + ' (' + params.h + ')^{' + params.g + '}';
+    case 'log_var_f_g':
+      return '\\log_{' + params.h + '} (' + params.f + ') ' + s + ' \\log_{' + params.h + '} (' + params.g + ')';
+    case 'log_var_f_const':
+      if(params.c === '0'){
+        return '\\log_{' + params.h + '} (' + params.f + ') ' + s + ' 0';
+      }
+      return '\\log_{' + params.h + '} (' + params.f + ') ' + s + ' ' + params.c;
+    case 'product_log':
+      return '\\log_{' + params.a1 + '} (' + params.f1 + ') \\cdot \\log_{' + params.a2 + '} (' + params.f2 + ') ' + s + ' 0';
+    case 'quotient_log':
+      return '\\frac{\\log_{' + params.a1 + '} (' + params.f1 + ')}{\\log_{' + params.a2 + '} (' + params.f2 + ')} ' + s + ' 0';
+    default: return '';
+  }
+}
+
+function getRationalizationLatex(type, params, variant){
+  const base = params.a || params.h;
+  const f = params.f;
+  const g = params.g;
+  const sign = params.sign;
+  const opp = oppositeSign(sign);
+  const bm1 = baseMinusOne(base);
+
+  if(['log_f_g','exp_f_g','log_var_f_g','exp_var'].includes(type)){
+    const diff = diffGrouped(f, g);
+    const diffRev = diffGrouped(g, f);
+    if(variant === 0) return rationalIneq(bm1 + diff, sign);
+    if(variant === 1) return rationalIneq(bm1 + diffRev, sign);
+    if(variant === 2) return rationalIneq(diff, sign);
+    if(variant === 3) return rationalIneq(bm1 + diff, opp);
+    if(variant === 4) return rationalIneq('(1-' + paren(base) + ')' + diff, sign);
+    if(variant === 5) return rationalIneq(paren(base) + diff, sign);
+    if(variant === 6) return rationalIneq(bm1 + sumGrouped(f, g), sign);
+  }
+
+  if(['log_f_const','log_var_f_const'].includes(type)){
+    const inner = diffGrouped(f, base + '^{' + params.c + '}');
+    const innerRev = diffGrouped(base + '^{' + params.c + '}', f);
+    if(variant === 0) return rationalIneq(bm1 + inner, sign);
+    if(variant === 1) return rationalIneq(bm1 + innerRev, sign);
+    if(variant === 2) return rationalIneq(inner, sign);
+    if(variant === 3) return rationalIneq(bm1 + diffGrouped(f, params.c), sign);
+    if(variant === 4) return rationalIneq(bm1 + diffGrouped(f, '1'), sign);
+    if(variant === 5) return rationalIneq('(1-' + paren(base) + ')' + inner, sign);
+    if(variant === 6) return rationalIneq(bm1 + inner, opp);
+  }
+
+  if(type === 'product_log'){
+    const t1 = paren(baseMinusOne(params.a1) + argMinusOne(params.f1));
+    const t2 = paren(baseMinusOne(params.a2) + argMinusOne(params.f2));
+    const t2wrong = paren(baseMinusOne(params.a2) + oneMinusArg(params.f2));
+    const plain = argMinusOne(params.f1) + ' \\cdot ' + argMinusOne(params.f2);
+    if(variant === 0) return rationalIneq(t1 + ' \\cdot ' + t2, sign);
+    if(variant === 1) return rationalIneq(t1 + ' \\cdot ' + t2wrong, sign);
+    if(variant === 2) return rationalIneq(plain, sign);
+    if(variant === 3) return rationalIneq(t1 + ' \\cdot ' + t2, opp);
+    if(variant === 4) return rationalIneq(paren(baseMinusOne(params.a1) + paren(params.f1)) + ' \\cdot ' + t2, sign);
+    if(variant === 5) return rationalIneq(t1 + ' \\cdot ' + paren(baseMinusOne(params.a2) + paren(params.f2)), sign);
+  }
+
+  if(type === 'quotient_log'){
+    const num = baseMinusOne(params.a1) + argMinusOne(params.f1);
+    const den = baseMinusOne(params.a2) + argMinusOne(params.f2);
+    const denWrong = baseMinusOne(params.a2) + oneMinusArg(params.f2);
+    if(variant === 0) return rationalIneq('\\frac{' + num + '}{' + den + '}', sign);
+    if(variant === 1) return rationalIneq('\\frac{' + num + '}{' + denWrong + '}', sign);
+    if(variant === 2) return rationalIneq('\\frac{' + argMinusOne(params.f1) + '}{' + argMinusOne(params.f2) + '}', sign);
+    if(variant === 3) return rationalIneq('\\frac{' + num + '}{' + den + '}', opp);
+    if(variant === 4) return rationalIneq('\\frac{' + argMinusOne(params.f1) + '}{' + den + '}', sign);
+    if(variant === 5) return rationalIneq('\\frac{' + num + '}{' + argMinusOne(params.f2) + '}', sign);
+  }
+  return '';
+}
+
+function generateVariants(type, params){
+  const correctLatex = getRationalizationLatex(type, params, 0);
+  const result = [{ latex: correctLatex, isCorrect: true }];
+  const seen = new Set([correctLatex]);
+
+  for(const idx of [1, 2, 4, 5, 6, 3]){
+    if(result.length >= 4) break;
+    const latex = getRationalizationLatex(type, params, idx);
+    if(isBadDistractor(type, params, correctLatex, latex, idx)) continue;
+    if(seen.has(latex)) continue;
+    seen.add(latex);
+    result.push({ latex, isCorrect: false });
+  }
+  return shuffleArray(result.slice(0, 4));
+}
+
+function shuffleArray(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ===================== State & rendering ===================== */
+let currentIndex = Math.floor(Math.random() * problems.length);
+let currentVariants = [];
+let answered = false;
+let correctCount = 0;
+let totalCount = 0;
+
+const el = id => document.getElementById(id);
+
+function renderKatex(target, latex){
+  try{
+    katex.render(signToLatex(latex), target, {throwOnError:false, displayMode:false});
+  }catch(e){
+    target.textContent = latex;
+  }
+}
+
+function typeLabel(p){
+  if(p.mode === 'feasibility') return 'Применимость метода';
+  const names = {
+    log_f_g:'Логарифмическое, сравнение функций',
+    log_f_const:'Логарифмическое, сравнение с числом',
+    exp_f_g:'Показательное, постоянное основание',
+    exp_var:'Показательное, переменное основание',
+    log_var_f_g:'Логарифмическое, переменное основание',
+    log_var_f_const:'Логарифмическое, перем. основание, с числом',
+    product_log:'Произведение логарифмов',
+    quotient_log:'Частное логарифмов'
+  };
+  return names[p.type] || p.category;
+}
+
+function renderTask(){
+  const p = problems[currentIndex];
+  answered = false;
+
+  el('task-badge').textContent = 'Задание ' + p.id + ' из ' + problems.length;
+  el('task-title').textContent = 'Задание ' + p.id + '. ' + typeLabel(p);
+  el('task-category').textContent = p.category;
+
+  const exprEl = el('task-expr');
+  exprEl.innerHTML = '';
+
+  const promptEl = el('task-prompt');
+  const answersEl = el('answers');
+  answersEl.innerHTML = '';
+
+  const fb = el('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  if(p.mode === 'apply'){
+    promptEl.textContent = 'Выберите неравенство, получаемое после рационализации:';
+    el('answers-sub').textContent = '4 варианта — один верный';
+    renderKatex(exprEl, getExpressionLatex(p.type, p.params));
+
+    currentVariants = generateVariants(p.type, p.params);
+    answersEl.className = 'options';
+    currentVariants.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      const span = document.createElement('span');
+      renderKatex(span, v.latex);
+      btn.appendChild(span);
+      btn.addEventListener('click', () => onApplyAnswer(btn, v));
+      answersEl.appendChild(btn);
+    });
+  } else {
+    promptEl.textContent = 'Можно ли непосредственно применить метод рационализации к данному неравенству?';
+    el('answers-sub').textContent = 'Ответьте «Да» или «Нет»';
+    renderKatex(exprEl, p.expression);
+
+    answersEl.className = 'yn';
+    [['Да', true], ['Нет', false]].forEach(([label, val]) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.addEventListener('click', () => onFeasibilityAnswer(btn, val, p));
+      answersEl.appendChild(btn);
+    });
+  }
+}
+
+function lockButtons(){
+  document.querySelectorAll('#answers .opt').forEach(b => b.disabled = true);
+}
+
+function showFeedback(ok, html){
+  const fb = el('feedback');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+  fb.innerHTML = html;
+  fb.querySelectorAll('[data-latex]').forEach(node => {
+    renderKatex(node, node.getAttribute('data-latex'));
+  });
+}
+
+function updateScore(ok){
+  totalCount++;
+  if(ok) correctCount++;
+  el('score-correct').textContent = correctCount;
+  el('score-total').textContent = totalCount;
+}
+
+function onApplyAnswer(btn, variant){
+  if(answered) return;
+  answered = true;
+  lockButtons();
+  updateScore(variant.isCorrect);
+
+  const buttons = Array.from(document.querySelectorAll('#answers .opt'));
+  buttons.forEach((b, i) => {
+    if(currentVariants[i].isCorrect) b.classList.add('correct');
+  });
+  if(!variant.isCorrect) btn.classList.add('wrong');
+
+  if(variant.isCorrect){
+    showFeedback(true, '<div class="fb-title">Верно!</div>Рационализированное неравенство выбрано правильно.');
+  } else {
+    const correctLatex = currentVariants.find(v => v.isCorrect).latex;
+    showFeedback(false,
+      '<div class="fb-title">Неверно</div>Типичная ошибка: перепутаны аргументы, потерян множитель <span data-latex="(a-1)"></span> или изменён знак.' +
+      '<div class="fb-correct">Правильный вариант: <span data-latex="' + correctLatex.replace(/"/g,'&quot;') + '"></span></div>');
+  }
+}
+
+function onFeasibilityAnswer(btn, value, p){
+  if(answered) return;
+  answered = true;
+  lockButtons();
+  const ok = (value === p.directApplicable);
+  updateScore(ok);
+
+  const buttons = Array.from(document.querySelectorAll('#answers .opt'));
+  const correctBtn = p.directApplicable ? buttons[0] : buttons[1];
+  correctBtn.classList.add('correct');
+  if(!ok) btn.classList.add('wrong');
+
+  showFeedback(ok, '<div class="fb-title">' + (ok ? 'Верно!' : 'Неверно') + '</div>' + p.explanation);
+}
+
+function go(delta){
+  currentIndex = (currentIndex + delta + problems.length) % problems.length;
+  renderTask();
+}
+
+function randomTask(){
+  let idx;
+  do { idx = Math.floor(Math.random() * problems.length); }
+  while(idx === currentIndex && problems.length > 1);
+  currentIndex = idx;
+  renderTask();
+}
+
+function showTab(name){
+  const isTrainer = name === 'trainer';
+  el('view-trainer').classList.toggle('hidden', !isTrainer);
+  el('view-theory').classList.toggle('hidden', isTrainer);
+  el('tab-trainer').classList.toggle('active', isTrainer);
+  el('tab-theory').classList.toggle('active', !isTrainer);
+}
+
+function renderTheory(){
+  const container = el('view-theory');
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+  const targets = [];
+  let node;
+  while((node = walker.nextNode())){
+    if(node.nodeValue.includes('\\(')) targets.push(node);
+  }
+  targets.forEach(textNode => {
+    const parts = textNode.nodeValue.split(/(\\\(.*?\\\))/g);
+    const frag = document.createDocumentFragment();
+    parts.forEach(part => {
+      const m = part.match(/^\\\((.*?)\\\)$/);
+      if(m){
+        const span = document.createElement('span');
+        try{ katex.render(m[1], span, {throwOnError:false}); }
+        catch(e){ span.textContent = part; }
+        frag.appendChild(span);
+      } else if(part){
+        frag.appendChild(document.createTextNode(part));
+      }
+    });
+    textNode.parentNode.replaceChild(frag, textNode);
+  });
+}
+
+function init(){
+  el('tab-trainer').addEventListener('click', () => showTab('trainer'));
+  el('tab-theory').addEventListener('click', () => showTab('theory'));
+  el('btn-prev').addEventListener('click', () => go(-1));
+  el('btn-next').addEventListener('click', () => go(1));
+  el('btn-random').addEventListener('click', randomTask);
+  el('score-total').textContent = '0';
+  renderTheory();
+  renderTask();
+}
+
+if(window.katex) init();
+else window.addEventListener('load', init);
+</script>
+</body>
+</html>
